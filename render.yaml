@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: sneaker-carousel-mcp-app
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
