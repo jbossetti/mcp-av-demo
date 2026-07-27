@@ -31,16 +31,21 @@ async function startHttpServer(createServerInstance: () => McpServer) {
 
   app.get("/", (_req: Request, res: Response) => {
     res.json({
-      name: "Sneaker Carousel MCP App",
+      name: "Avalian MCP Apps",
       status: "ok",
       mcpEndpoint: "/mcp",
-      preview: "/preview",
-      demoPayment: true
+      tools: ["solicitar-reintegro", "buscar-prestadores"],
+      preview: ["/preview/reintegro", "/preview/prestadores"],
+      demoMode: true
     });
   });
 
-  app.get("/preview", (_req: Request, res: Response) => {
-    res.sendFile(path.join(DIST_DIR, "mcp-app.html"));
+  app.get("/preview/reintegro", (_req: Request, res: Response) => {
+    res.sendFile(path.join(DIST_DIR, "reintegro.html"));
+  });
+
+  app.get("/preview/prestadores", (_req: Request, res: Response) => {
+    res.sendFile(path.join(DIST_DIR, "prestadores.html"));
   });
 
   app.all("/mcp", async (req: Request, res: Response) => {
@@ -70,7 +75,9 @@ async function startHttpServer(createServerInstance: () => McpServer) {
   });
 
   const httpServer = app.listen(port, "0.0.0.0", () => {
-    console.log(`Sneaker MCP server: http://localhost:${port}/mcp`);
+    console.log(`Avalian MCP server: http://localhost:${port}/mcp`);
+    console.log(`Vista previa reintegro:   http://localhost:${port}/preview/reintegro`);
+    console.log(`Vista previa prestadores: http://localhost:${port}/preview/prestadores`);
   });
 
   const shutdown = () => {

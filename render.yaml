@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: sneaker-carousel-mcp-app
+    name: avalian-mcp-apps
     runtime: docker
     plan: free
     healthCheckPath: /

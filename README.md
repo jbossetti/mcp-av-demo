@@ -1,18 +1,41 @@
-# Sneaker Carousel MCP App
+# Avalian · MCP Apps
 
-Demo portable de **MCP Apps** para mostrar en Claude: carrusel de zapatillas, selección de talle/cantidad y botón de pago simulado.
+Demo portable de **MCP Apps** con el branding de Avalian: dos tools que devuelven
+componentes de interfaz renderizados por el host (Claude).
 
-## Qué demuestra
+| Tool | Qué hace |
+| --- | --- |
+| `solicitar-reintegro` | Formulario para adjuntar comprobantes y enviar una solicitud de reintegro. Al enviar muestra la pantalla de **¡Enviado correctamente!** con el número de trámite. |
+| `buscar-prestadores` | Listado de prestadores de la cartilla, filtrable por especialidad y localidad. |
 
-- Un tool visible para el modelo: `show-sneaker-carousel`.
-- Un recurso `ui://sneaker-drop/carousel.html` renderizado por el host.
-- HTML, CSS y JavaScript empaquetados en un único archivo.
-- Una llamada UI → host → servidor mediante `app.callServerTool()`.
-- Un tool privado para la UI: `prepare-demo-checkout`.
-- Validación autoritativa de producto, talle y total en el servidor.
-- Adaptación al tema y tipografías del host.
+Hay además un tool privado, `registrar-reintegro`, que sólo puede invocar la interfaz
+(`visibility: ["app"]`): valida los adjuntos y genera el número de trámite en el servidor.
 
-> El pago es una simulación. No solicita tarjeta ni procesa dinero.
+## Identidad visual
+
+- Verde institucional `#00976B`, verde lima `#8ADC64`, fondo blanco.
+- El isotipo (montaña con la onda en la base) se dibuja como SVG inline en
+  [src/brand.ts](src/brand.ts); los tokens de color, tipografía y sombra viven en
+  [src/brand.css](src/brand.css).
+- Tipografías Outfit (títulos) y Figtree (texto) embebidas en base64 dentro de
+  [src/fonts.css](src/fonts.css): cada recurso `ui://avalian/*.html` queda autocontenido y
+  no hace ningún pedido externo desde el iframe del host.
+- La UI mantiene siempre el fondo blanco de marca; del host sólo se adoptan los
+  márgenes seguros (`safeAreaInsets`).
+
+## Datos de demostración
+
+- Especialidades: Traumatología, Cardiología, Pediatría.
+- Localidades: Rosario, Santa Fe, Córdoba.
+- 18 prestadores ficticios (2 por especialidad y localidad).
+
+La búsqueda tolera lo que escriba el usuario: `traumatólogos`, `cardiologos`,
+`médico de niños`, `cba` o `huesos` resuelven a la especialidad y localidad correctas.
+Si se pide algo que no está en la cartilla (por ejemplo dermatología o Mendoza), el
+servidor lo informa y la interfaz muestra un aviso con las opciones disponibles.
+
+> Es una demostración: los archivos adjuntos no se almacenan ni se transmiten; se envía
+> sólo su nombre, tamaño y tipo.
 
 ## Ejecutar localmente
 
@@ -30,16 +53,11 @@ Endpoint MCP:
 http://localhost:3001/mcp
 ```
 
-Health check:
+Vistas previas sin host MCP (usan datos de ejemplo embebidos):
 
 ```text
-http://localhost:3001/
-```
-
-Vista previa del carrusel sin un host MCP:
-
-```text
-http://localhost:3001/preview
+http://localhost:3001/preview/reintegro
+http://localhost:3001/preview/prestadores
 ```
 
 ## Probar con el basic-host oficial
@@ -53,22 +71,18 @@ npm install
 SERVERS='["http://localhost:3001/mcp"]' npm start
 ```
 
-Abrí `http://localhost:8080`, elegí `show-sneaker-carousel` y ejecutá el tool.
+Abrí `http://localhost:8080`, elegí `solicitar-reintegro` o `buscar-prestadores` y
+ejecutá el tool.
 
 ## Deploy con Docker
 
 ```bash
-docker build -t sneaker-mcp-app .
-docker run --rm -p 3001:3001 sneaker-mcp-app
+docker build -t avalian-mcp-apps .
+docker run --rm -p 3001:3001 avalian-mcp-apps
 ```
 
-Podés desplegar el Dockerfile en Railway, Render, Fly.io, Cloud Run o ECS. El servicio debe quedar públicamente accesible por HTTPS.
-
-Ejemplo final:
-
-```text
-https://tu-dominio.example/mcp
-```
+El Dockerfile se puede desplegar en Railway, Render, Fly.io, Cloud Run o ECS. El
+servicio debe quedar públicamente accesible por HTTPS.
 
 ## Conectarlo a Claude
 
@@ -77,55 +91,49 @@ https://tu-dominio.example/mcp
 3. Elegí **Add custom connector**.
 4. Pegá `https://tu-dominio.example/mcp`.
 5. Para esta demo, seleccioná conexión sin autenticación si Claude ofrece esa opción.
-6. En un chat, activá el conector y escribí:
+6. En un chat, activá el conector y probá:
 
 ```text
-Mostrame el carrusel de zapatillas y ayudame a elegir una.
+Quiero pedir un reintegro por una consulta con el traumatólogo.
+Mostrame los traumatólogos que tengo en mi cartilla en Rosario.
 ```
-
-Claude debería llamar `show-sneaker-carousel` y renderizar la MCP App dentro de la conversación.
-
-## Checkout externo opcional
-
-Si definís:
-
-```bash
-DEMO_CHECKOUT_URL=https://example.com/checkout
-```
-
-el servidor devolverá esa URL y la MCP App pedirá al host abrirla. Para una integración real, generá una URL única de checkout en el backend y confirmá el pago por webhook. No confíes en el monto enviado por la interfaz.
 
 ## Estructura
 
 ```text
 .
-├── main.ts              # servidor HTTP/stdio
-├── server.ts            # tools y recurso MCP App
-├── mcp-app.html         # entrada de la UI
+├── main.ts               # servidor HTTP/stdio y rutas de vista previa
+├── server.ts             # tools, datos de demo y recursos MCP App
+├── reintegro.html        # entrada de la UI de reintegros
+├── prestadores.html      # entrada de la UI de cartilla
 ├── src/
-│   ├── mcp-app.ts       # comportamiento del carrusel y checkout
-│   └── styles.css       # estilos responsivos
+│   ├── brand.ts          # isotipo SVG y utilidades compartidas
+│   ├── brand.css         # tokens de marca Avalian
+│   ├── fonts.css         # Outfit y Figtree embebidas (woff2 en base64)
+│   ├── reintegro.ts/.css # formulario de adjuntos y confirmación
+│   └── prestadores.ts/.css # listado filtrable de prestadores
 ├── Dockerfile
 └── render.yaml
 ```
+
+Cada entrada HTML se empaqueta por separado con `vite-plugin-singlefile`, de modo que
+cada recurso `ui://avalian/*.html` viaja como un único archivo autocontenido.
 
 ## Solución de problemas
 
 ### `outputSchema` no acepta `z.object(...)`
 
-Esta versión usa `@modelcontextprotocol/ext-apps` 1.7.4 junto con el SDK MCP 1.29.0. Los helpers del servidor terminan delegando en la API Zod del SDK 1.x, por lo que los schemas de salida se pasan como shapes:
+Esta versión usa `@modelcontextprotocol/ext-apps` 1.7.4 con el SDK MCP 1.29.0. Los
+helpers del servidor delegan en la API Zod del SDK 1.x, por lo que los schemas de salida
+se pasan como shapes:
 
 ```ts
-outputSchema: StoreOutputSchema.shape
+outputSchema: PrestadoresOutputSchema.shape
 ```
-
-### `root is possibly null`
-
-El elemento raíz se valida una vez y luego se guarda con tipo `HTMLElement`, de modo que TypeScript conserva el tipo dentro de callbacks.
 
 ### `Cannot find module dist/main.js`
 
-`dist/main.js` se genera recién cuando `npm run build` termina correctamente. Ejecutá:
+`dist/main.js` se genera recién cuando `npm run build` termina correctamente:
 
 ```bash
 rm -rf dist
@@ -133,18 +141,13 @@ npm run build
 npm start
 ```
 
-### Avisos de `npm audit`
+### La interfaz queda en "Conectando…"
 
-Los avisos de auditoría no causan los errores de compilación. Revisalos con:
-
-```bash
-npm audit
-npm audit fix
-npm run build
-```
-
-No ejecutes `npm audit fix --force` sin revisar los cambios, porque puede instalar actualizaciones mayores incompatibles.
+El host tiene que reenviar el resultado del tool al iframe. La UI lee primero
+`structuredContent` y, como respaldo, un JSON marcado dentro de `content`
+(`AVALIAN_REINTEGRO_DATA:`, `AVALIAN_TRAMITE_DATA:`, `AVALIAN_PRESTADORES_DATA:`).
 
 ## Compatibilidad con Claude
 
-La UI primero lee `structuredContent`. Como fallback de compatibilidad, también puede recuperar el catálogo y la orden desde un payload JSON marcado dentro de `content`. Esto permite que la demo siga renderizando en hosts que no reenvían `structuredContent` al iframe.
+Ambas interfaces leen primero `structuredContent` y caen al payload marcado dentro de
+`content` cuando el host no lo reenvía al iframe.

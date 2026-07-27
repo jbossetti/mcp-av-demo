@@ -1,15 +1,16 @@
 {
-  "name": "sneaker-carousel-mcp-app",
-  "version": "1.0.1",
+  "name": "avalian-mcp-apps",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "MCP App demo: carrusel de zapatillas con checkout simulado para Claude.",
+  "description": "MCP Apps de Avalian: solicitud de reintegro con adjuntos y cartilla de prestadores.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc --noEmit -p tsconfig.json && cross-env INPUT=mcp-app.html vite build && tsc -p tsconfig.server.json",
-    "dev": "cross-env NODE_ENV=development concurrently \"cross-env INPUT=mcp-app.html vite build --watch\" \"tsx watch main.ts\"",
+    "build": "tsc --noEmit -p tsconfig.json && npm run build:ui && tsc -p tsconfig.server.json",
+    "build:ui": "cross-env INPUT=reintegro.html vite build && cross-env INPUT=prestadores.html vite build",
+    "dev": "cross-env NODE_ENV=development concurrently \"cross-env INPUT=reintegro.html vite build --watch\" \"cross-env INPUT=prestadores.html vite build --watch\" \"tsx watch main.ts\"",
     "start": "node dist/main.js",
     "start:stdio": "node dist/main.js --stdio"
   },

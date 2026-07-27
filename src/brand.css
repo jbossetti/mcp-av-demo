@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Avalian · sistema de marca compartido por las MCP Apps
+   Verde institucional #00976B · verde lima #8ADC64 · fondo blanco
+   ========================================================================== */
+
+@import "./fonts.css";
+
+:root {
+  /* Marca */
+  --av-green: #00976b;
+  --av-lime: #8adc64;
+  --av-green-deep: #00553c;
+  --av-green-mid: #007a56;
+  --av-lime-deep: #4fae3b;
+
+  /* Superficies y texto */
+  --av-white: #ffffff;
+  --av-tint: #f3faf7;
+  --av-tint-strong: #e6f5ef;
+  --av-lime-tint: #f1fbe9;
+  --av-ink: #0d2a22;
+  --av-body: #365c52;
+  /* 4.86:1 sobre blanco y 4.59:1 sobre --av-tint: cumple WCAG AA en ambos. */
+  --av-muted: #5c776f;
+  --av-line: #dcece5;
+  --av-line-soft: #edf6f2;
+  --av-danger: #b3261e;
+  --av-danger-tint: #fdecea;
+
+  /* Forma */
+  --av-r-xl: 26px;
+  --av-r-lg: 18px;
+  --av-r-md: 13px;
+  --av-r-sm: 9px;
+
+  /* Sombras teñidas de verde, nunca gris neutro */
+  --av-shadow-card: 0 1px 2px rgba(0, 85, 60, 0.05),
+    0 26px 60px -28px rgba(0, 85, 60, 0.4);
+  --av-shadow-soft: 0 1px 2px rgba(0, 85, 60, 0.05),
+    0 10px 24px -14px rgba(0, 85, 60, 0.32);
+  --av-shadow-green: 0 10px 24px -10px rgba(0, 151, 107, 0.55);
+
+  /* Tipografía */
+  --av-font-display: "Outfit", "Segoe UI", ui-rounded, system-ui, sans-serif;
+  --av-font-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  font-family: var(--av-font-body);
+  color: var(--av-ink);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--av-ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--av-font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+:where(button, [tabindex], input, select):focus-visible {
+  outline: 2px solid var(--av-green);
+  outline-offset: 2px;
+}
+
+/* --- Contenedor ---------------------------------------------------------- */
+
+.av-shell {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 8px;
+}
+
+.av-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--av-line);
+  border-radius: var(--av-r-xl);
+  background: var(--av-white);
+  box-shadow: var(--av-shadow-card);
+}
+
+/* Cinta superior con el degradé de marca */
+.av-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--av-green) 0%,
+    var(--av-green) 38%,
+    var(--av-lime) 100%
+  );
+}
+
+/* Marca de agua: la montaña del isotipo, apenas visible */
+.av-card::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: -46px;
+  width: 300px;
+  height: 300px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 70% 30%,
+    rgba(138, 220, 100, 0.16),
+    rgba(0, 151, 107, 0) 62%
+  );
+}
+
+/* --- Encabezado y logo --------------------------------------------------- */
+
+.av-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px 18px;
+}
+
+.av-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.av-logo__mark {
+  width: 34px;
+  height: auto;
+  flex: none;
+}
+
+.av-logo__type {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.av-logo__word {
+  font-family: var(--av-font-display);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--av-green);
+}
+
+/* La bajada va justificada al ancho del logotipo, como en el original. */
+.av-logo__tag {
+  margin-top: 3px;
+  margin-right: -0.19em;
+  align-self: stretch;
+  text-align: right;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--av-green);
+}
+
+.av-eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--av-muted);
+}
+
+.av-title {
+  margin-top: 6px;
+  font-size: clamp(22px, 3.4vw, 29px);
+  line-height: 1.08;
+  color: var(--av-ink);
+}
+
+.av-subtitle {
+  margin-top: 8px;
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--av-body);
+}
+
+/* --- Píldoras y etiquetas ------------------------------------------------ */
+
+.av-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--av-tint-strong);
+  color: var(--av-green-deep);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.av-pill--lime {
+  background: var(--av-lime-tint);
+  color: #2f6b1f;
+}
+
+.av-pill--outline {
+  background: transparent;
+  border: 1px solid var(--av-line);
+  color: var(--av-body);
+}
+
+.av-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--av-lime);
+  box-shadow: 0 0 0 3px rgba(138, 220, 100, 0.25);
+}
+
+/* --- Botones ------------------------------------------------------------- */
+
+.av-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: var(--av-r-md);
+  font-family: var(--av-font-display);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease,
+    background 160ms ease, color 160ms ease;
+}
+
+.av-btn--primary {
+  background: var(--av-green);
+  color: var(--av-white);
+  box-shadow: var(--av-shadow-green);
+}
+
+.av-btn--primary:hover:not(:disabled) {
+  background: var(--av-green-mid);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -10px rgba(0, 151, 107, 0.62);
+}
+
+.av-btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.av-btn--ghost {
+  background: var(--av-white);
+  border: 1px solid var(--av-line);
+  color: var(--av-green-deep);
+}
+
+.av-btn--ghost:hover:not(:disabled) {
+  background: var(--av-tint);
+  border-color: var(--av-green);
+}
+
+.av-btn:disabled {
+  cursor: not-allowed;
+  background: var(--av-line-soft);
+  color: var(--av-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+.av-btn--block {
+  width: 100%;
+}
+
+.av-btn__spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: av-spin 720ms linear infinite;
+}
+
+@keyframes av-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Estados globales ---------------------------------------------------- */
+
+.av-loading {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  min-height: 280px;
+  padding: 40px;
+  text-align: center;
+  color: var(--av-muted);
+  font-size: 14px;
+}
+
+.av-loading__spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--av-tint-strong);
+  border-top-color: var(--av-green);
+  border-radius: 50%;
+  animation: av-spin 800ms linear infinite;
+}
+
+/*
+ * El toast usa su propio keyframe porque `av-rise` anima `transform` y las
+ * declaraciones de animación ganan en la cascada: reutilizarlo pisaría el
+ * translateX(-50%) del centrado.
+ */
+.av-fatal {
+  position: relative;
+  z-index: 1;
+  padding: 8px 26px 34px;
+}
+
+.av-fatal h2 {
+  font-size: 21px;
+  color: var(--av-ink);
+}
+
+.av-fatal p {
+  margin-top: 8px;
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--av-body);
+}
+
+.av-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 1200;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 12px 16px;
+  border-radius: var(--av-r-md);
+  background: var(--av-danger);
+  color: var(--av-white);
+  font-size: 13px;
+  font-weight: 550;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.45);
+  animation: av-toast-in 260ms ease backwards;
+}
+
+@keyframes av-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* --- Animación de entrada escalonada ------------------------------------- */
+
+@keyframes av-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*
+ * `backwards` y no `both`: con `both` el transform del último keyframe queda
+ * fijado para siempre y le gana en la cascada a los :hover de las tarjetas.
+ */
+.av-rise {
+  animation: av-rise 460ms cubic-bezier(0.22, 0.8, 0.28, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .av-shell {
+    padding: 0;
+  }
+  .av-card {
+    border-radius: var(--av-r-lg);
+  }
+  .av-header {
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 18px 14px;
+  }
+}
